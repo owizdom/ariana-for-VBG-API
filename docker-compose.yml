@@ -1,0 +1,65 @@
+version: "3.9"
+
+# Drop this file into your Ariana VPS alongside Ariana's own docker-compose.yml
+# and run: docker compose up -d
+
+services:
+  asset-api:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3741:3741"
+    environment:
+      - PORT=3741
+      - REDIS_URL=redis://redis:6379
+      - VIDEOBGREMOVER_API_KEY=${VIDEOBGREMOVER_API_KEY}
+      - VIDEOBGREMOVER_API_URL=${VIDEOBGREMOVER_API_URL:-https://api.videobgremover.com/v1}
+      - STORAGE_PATH=/data/assets
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:3741}
+    volumes:
+      - asset-storage:/data/assets
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  asset-worker:
+    build: .
+    restart: unless-stopped
+    command: node dist/queue/worker.js
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - VIDEOBGREMOVER_API_KEY=${VIDEOBGREMOVER_API_KEY}
+      - VIDEOBGREMOVER_API_URL=${VIDEOBGREMOVER_API_URL:-https://api.videobgremover.com/v1}
+      - STORAGE_PATH=/data/assets
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:3741}
+    volumes:
+      - asset-storage:/data/assets
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  asset-mcp:
+    build: .
+    restart: unless-stopped
+    command: node dist/mcp/server.js
+    stdin_open: true
+    tty: true
+    environment:
+      - ASSET_API_URL=http://asset-api:3741
+    depends_on:
+      - asset-api
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    volumes:
+      - redis-data:/data
+
+volumes:
+  asset-storage:
+  redis-data:

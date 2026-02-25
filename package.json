@@ -1,0 +1,32 @@
+{
+  "name": "ariana-asset-api",
+  "version": "0.1.0",
+  "description": "Animated game asset generation API — runs on-VPS alongside Ariana",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "dev:worker": "tsx watch src/queue/worker.ts",
+    "dev:mcp": "tsx src/mcp/server.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "start:worker": "node dist/queue/worker.js",
+    "start:mcp": "node dist/mcp/server.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.12.0",
+    "@hono/zod-validator": "^0.3.0",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "bullmq": "^5.7.0",
+    "dotenv": "^16.4.5",
+    "hono": "^4.4.0",
+    "ioredis": "^5.3.2",
+    "jszip": "^3.10.1",
+    "sharp": "^0.33.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.15.0",
+    "typescript": "^5.4.5"
+  }
+}
